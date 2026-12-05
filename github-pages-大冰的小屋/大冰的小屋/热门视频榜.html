@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大冰的小屋 · 热点监控工作台 · 独立榜单</title>
+<style>
+:root { color-scheme: light; --bg:#f6f8f7; --paper:#fff; --ink:#202a2c; --muted:#687679; --line:#e5ebe8; --accent:#237f83; --tint:#e7f3f1; --gold:#aa7642; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-size:13px; line-height:1.55; }
+button,input,select { font:inherit; }
+a { color:inherit; text-underline-offset:3px; }
+button,select { cursor:pointer; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+[hidden] { display:none!important; }
+.skip { position:fixed; left:12px; top:-60px; z-index:10; padding:8px 12px; background:var(--accent); color:#fff; border-radius:8px; }
+.skip:focus { top:10px; }
+.rail { position:fixed; z-index:5; inset:0 auto 0 0; width:194px; display:flex; flex-direction:column; padding:24px 12px 18px; background:var(--paper); border-right:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:10px; margin:0 7px 33px; text-decoration:none; }
+.brand-mark { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--accent); color:#fff; font-size:19px; font-weight:800; }
+.brand strong { display:block; font-size:15px; line-height:1.2; }
+.brand small { display:block; color:var(--muted); font-size:9px; font-weight:700; letter-spacing:.13em; }
+.rail-label { padding:0 10px 8px; color:var(--muted); font-size:10px; font-weight:750; letter-spacing:.08em; }
+.rail nav { display:grid; gap:4px; }
+.rail nav a { display:flex; align-items:center; gap:9px; min-height:48px; padding:8px 10px; border-radius:8px; color:var(--muted); font-weight:650; text-decoration:none; }
+.rail nav a::before { content:"★"; flex:none; color:#f6d77a; font-size:12px; line-height:1; text-shadow:0 0 7px #f6d77a80; }
+.rail nav a:hover { background:#f3f7f5; color:var(--ink); }
+.rail nav a[aria-current="page"] { background:var(--tint); color:var(--accent); }
+.nav-icon { display:grid; place-items:center; width:23px; font-size:16px; font-weight:700; }
+.rail nav small { display:block; color:var(--muted); font-size:10px; font-weight:400; }
+.rail-foot { margin-top:auto; padding:15px 9px 0; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+.rail-foot b { display:block; margin-bottom:4px; color:var(--ink); font-weight:650; }
+.main { margin-left:194px; min-width:0; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:15px; min-height:74px; padding:13px 28px; border-bottom:1px solid var(--line); background:var(--paper); }
+.topbar strong { display:block; font-size:17px; line-height:1.2; }
+.eyebrow { display:block; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.13em; }
+.topbar .sub { color:var(--muted); font-size:11px; }
+.date-tools { display:flex; align-items:center; gap:8px; }
+.date-tools label { color:var(--muted); font-size:11px; }
+.date-tools select,.board-tools select,.board-tools input { min-height:36px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); }
+.date-tools select { min-width:128px; }
+.wrap { max-width:1600px; margin:auto; padding:29px 28px 55px; }
+.intro { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.intro h1 { margin:1px 0 2px; font-size:clamp(26px,3vw,34px); line-height:1.23; letter-spacing:-.04em; }
+.intro p { margin:0; color:var(--muted); font-size:12px; }
+.cutoff { flex:none; padding:7px 10px; border:1px solid #cee5e1; border-radius:20px; background:var(--tint); color:#18656b; font-size:11px; font-weight:650; }
+.layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(300px,.88fr); gap:18px; align-items:start; }
+.surface { min-width:0; border:1px solid var(--line); border-radius:12px; background:var(--paper); box-shadow:0 5px 22px #2335360a; }
+.panel-head { padding:17px 18px 13px; border-bottom:1px solid var(--line); }
+.panel-title { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.panel-title h2 { margin:0; font-size:18px; letter-spacing:-.025em; }
+.panel-title span { color:var(--muted); font-size:11px; white-space:nowrap; }
+.panel-head p { margin:5px 0 0; color:var(--muted); font-size:11px; }
+.board-tools { display:flex; gap:9px; padding:13px 18px; border-bottom:1px solid var(--line); background:#fbfcfb; }
+.board-tools select { flex:1; min-width:0; }
+.board-tools input { width:34%; min-width:160px; }
+.board-section + .board-section { border-top:7px solid var(--bg); }
+.board-heading { display:flex; align-items:start; justify-content:space-between; gap:12px; padding:14px 18px 10px; }
+.board-heading h3 { margin:0; font-size:14px; line-height:1.35; }
+.board-heading p { margin:4px 0 0; color:var(--muted); font-size:10px; }
+.board-heading a { flex:none; color:var(--accent); font-size:11px; text-decoration:none; }
+.board-heading a:hover { text-decoration:underline; }
+.rank-list { list-style:none; padding:0; margin:0; }
+.rank-list li { display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:10px; align-items:start; padding:11px 18px; border-top:1px solid var(--line); }
+.rank-list li:hover { background:#fafcfb; }
+.rank { color:var(--accent); font-weight:800; font-variant-numeric:tabular-nums; }
+.rank-list li:nth-child(n+4) .rank { color:#788487; }
+.row-name { min-width:0; font-size:12px; font-weight:650; overflow-wrap:anywhere; }
+.row-name a { text-decoration:none; }
+.row-name a:hover { color:var(--accent); text-decoration:underline; }
+.row-meta { display:block; margin-top:2px; color:var(--muted); font-size:10px; font-weight:400; }
+.row-extra { color:var(--muted); font-size:10px; text-align:right; white-space:nowrap; }
+.verified-wrap { border-top:7px solid var(--bg); padding:13px 18px; }
+.verified-wrap h3 { margin:0 0 7px; font-size:13px; }
+.verified-wrap article { padding:10px 0; border-top:1px solid var(--line); }
+.verified-wrap article a { font-weight:650; text-decoration:none; }
+.verified-wrap article p { margin:4px 0 0; color:var(--muted); font-size:11px; }
+.right { position:sticky; top:18px; }
+.right-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:17px 18px 14px; border-bottom:1px solid var(--line); }
+.right-head h2 { margin:0; font-size:18px; letter-spacing:-.025em; }
+.right-head span { color:var(--muted); font-size:11px; }
+.recommendation { padding:16px 18px; border-top:1px solid var(--line); }
+.recommendation:first-of-type { border-top:0; }
+.rec-top { display:flex; justify-content:space-between; gap:9px; }
+.rec-index { color:var(--gold); font-size:11px; font-weight:800; }
+.status { flex:none; padding:2px 6px; border-radius:5px; background:#f3f5f4; color:#657376; font-size:10px; }
+.status.verified { background:var(--tint); color:var(--accent); }
+.recommendation h3 { margin:7px 0 8px; font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
+.recommendation h3 a { text-decoration:none; }
+.recommendation h3 a:hover { color:var(--accent); text-decoration:underline; }
+.evidence { display:inline-block; margin:0 0 8px; color:var(--accent); font-size:10px; font-weight:700; }
+.reason-label { display:block; margin-bottom:3px; color:var(--muted); font-size:10px; font-weight:750; }
+.recommendation p { margin:0; font-size:12px; line-height:1.6; }
+.right-foot { margin:0; padding:12px 18px 15px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+.empty { padding:20px 18px; color:var(--muted); }
+@media(max-width:1100px) { .layout { grid-template-columns:minmax(0,1.5fr) minmax(270px,.9fr); } .rail { width:174px; } .main { margin-left:174px; } .wrap { padding-inline:20px; } }
+@media(max-width:850px) { .rail { position:sticky; top:0; width:100%; height:auto; flex-direction:row; align-items:center; padding:5px 12px; border-right:0; border-bottom:1px solid var(--line); } .brand,.rail-label,.rail-foot { display:none; } .rail nav { display:flex; width:100%; } .rail nav a { flex:1; justify-content:center; min-height:41px; padding:5px; text-align:center; font-size:11px; } .rail nav small,.nav-icon { display:none; } .main { margin-left:0; } .layout { grid-template-columns:1fr; } .right { position:static; } }
+@media(max-width:600px) { .topbar { padding:10px 13px; min-height:60px; } .topbar .sub { display:none; } .date-tools label { display:none; } .wrap { padding:19px 13px 35px; } .intro { align-items:start; flex-direction:column; } .board-tools { flex-direction:column; padding:10px 12px; } .board-tools input { width:100%; min-width:0; } .board-heading,.rank-list li { padding-inline:12px; } .rank-list li { grid-template-columns:26px minmax(0,1fr); gap:8px; } .row-extra { grid-column:2; text-align:left; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+/* Phosphorescent Coast: original paintings, dark water, restrained motion. */
+:root { color-scheme:dark; --bg:#081c39; --paper:#102d50d9; --ink:#eff5ff; --muted:#b5c9df; --line:#456482; --accent:#b2d9ee; --tint:#1b3d60; --gold:#f3dca8; }
+body { background:radial-gradient(ellipse at 72% 2%,#315b86 0,transparent 34%),radial-gradient(ellipse at 14% 46%,#193f6b 0,transparent 38%),linear-gradient(165deg,#0a1d3b 0%,#102d53 45%,#071931 100%); }
+.rail { background:linear-gradient(180deg,#102b4aed,#0a1d3af2); border-color:#426582; box-shadow:8px 0 32px #03101a28; }
+.brand-mark { background:radial-gradient(circle at 30% 20%,#e0eff8,#8ec6e2 43%,#316393); color:#0a2a46; box-shadow:0 0 18px #9dcced66; }
+.brand strong { color:#f4faff; }
+.rail nav a:hover { background:#244b73; color:#f0f7ff; }
+.rail nav a[aria-current="page"] { background:linear-gradient(90deg,#28547d,#1b3e66); color:#edf7ff; box-shadow:inset 3px 0 #baddec,0 0 18px #a8ccea22; }
+.rail nav a[aria-current="page"] .nav-icon { text-shadow:0 0 12px #d1e9fa; }
+.rail-art { position:relative; flex:none; height:145px; margin:auto 3px 12px; overflow:hidden; border:1px solid #7295b16b; border-radius:13px; box-shadow:0 8px 24px #020f25a1; }
+.rail-art img { width:100%; height:100%; object-fit:cover; object-position:center 63%; filter:saturate(1.06); }
+.rail-art::after { content:""; position:absolute; inset:25% 0 0; background:linear-gradient(transparent,#061528d9); }
+.rail-art span { position:absolute; z-index:1; left:10px; bottom:9px; color:#edfaff; font-size:10px; letter-spacing:.08em; text-shadow:0 1px 8px #041b2f; }
+.rail-foot { margin-top:0; }
+.main { min-height:100vh; }
+.topbar { background:#102747d9; border-color:#496985; backdrop-filter:blur(14px); }
+.topbar strong { color:#f1fcff; }
+.eyebrow { color:#b5d8ee; }
+.date-tools select,.board-tools select,.board-tools input { border-color:#567995; background:#102d50; color:#f1f7ff; }
+.board-tools input::placeholder { color:#a8bdd2; }
+.date-tools select:hover,.board-tools select:hover,.board-tools input:hover { border-color:#a9cde5; }
+.intro.hero { position:relative; display:block; min-height:302px; padding:0; margin-bottom:16px; overflow:hidden; border:1px solid #7196b17a; border-radius:18px; background:#173f6a; box-shadow:0 16px 42px #020d2180,inset 0 0 70px #c0daf019; isolation:isolate; }
+.hero-art { position:absolute; inset:0 0 0 auto; width:69%; height:100%; object-fit:cover; object-position:center 62%; filter:saturate(1.06) contrast(1.01); -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 33%); mask-image:linear-gradient(90deg,transparent 0,#000 33%); }
+html[data-kind="topics"] .hero-art { object-position:center 50%; }
+html[data-kind="video"] .hero-art { object-position:center 65%; }
+.hero-veil { position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,#0b2547f2 0%,#12375bdc 35%,#1d4f7561 66%,#143b5b24 100%),linear-gradient(0deg,#0a234499,transparent 50%); }
+.hero-rays { position:absolute; z-index:1; inset:-75% 0 0 35%; background:linear-gradient(115deg,transparent 24%,#d9f7f027 40%,transparent 52%,#83e9ea19 62%,transparent 76%); transform:rotate(-7deg); animation:rays 13s ease-in-out infinite alternate; pointer-events:none; }
+.hero-content { position:relative; z-index:3; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; min-height:302px; width:min(690px,68%); padding:33px 38px; }
+.hero-content .eyebrow { font-size:10px; letter-spacing:.16em; text-shadow:0 0 12px #b2d9ee70; }
+.hero h1 { margin:10px 0 8px; color:#f5fcff; font-family:"Songti SC",STSong,"Noto Serif CJK SC",serif; font-size:clamp(34px,4.1vw,53px); font-weight:700; letter-spacing:.04em; text-shadow:0 2px 19px #021429; }
+.hero p { max-width:500px; color:#d9e8f5; font-size:13px; }
+.hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-top:26px; }
+.cutoff,.motion-toggle { padding:8px 12px; border:1px solid #b7d6ed77; border-radius:20px; background:#193d62b8; color:#edf6ff; font-size:11px; font-weight:650; backdrop-filter:blur(8px); }
+.motion-toggle { cursor:pointer; }
+.motion-toggle:hover { border-color:#d4e9f7; background:#28557b; }
+.hero-bubbles { position:absolute; z-index:2; inset:0; overflow:hidden; pointer-events:none; }
+.hero-bubbles i { position:absolute; bottom:-30px; width:10px; height:10px; border:1px solid #b5f9f0af; border-radius:50%; box-shadow:inset 1px 1px 6px #c9fff666,0 0 12px #8beee890; opacity:0; animation:bubble 11s linear infinite; }
+.hero-bubbles i:nth-child(1) { left:62%; width:7px; height:7px; animation-delay:-2s; }
+.hero-bubbles i:nth-child(2) { left:73%; width:14px; height:14px; animation-delay:-7s; animation-duration:14s; }
+.hero-bubbles i:nth-child(3) { left:84%; width:5px; height:5px; animation-delay:-4s; animation-duration:9s; }
+.hero-bubbles i:nth-child(4) { left:93%; width:11px; height:11px; animation-delay:-9s; animation-duration:13s; }
+.hero-bubbles i:nth-child(5) { left:56%; width:6px; height:6px; animation-delay:-5s; animation-duration:12s; }
+.hero-creatures { position:absolute; z-index:2; inset:0; pointer-events:none; }
+.butterfly,.jellyfish { display:none; position:absolute; filter:drop-shadow(0 0 13px #b7f7ff); }
+html[data-kind="music"] .butterfly,html[data-kind="topics"] .butterfly,html[data-kind="video"] .jellyfish { display:block; }
+.butterfly { width:82px; height:70px; animation:creature-float 8s ease-in-out infinite; }
+.butterfly-one { left:77%; top:48%; --scale:1; }
+.butterfly-two { left:89%; top:20%; --scale:.53; animation-delay:-4s; }
+html[data-kind="topics"] .butterfly-one { left:79%; top:52%; }
+html[data-kind="topics"] .butterfly-two { left:65%; top:22%; }
+.butterfly .wing { position:absolute; top:13px; width:39px; height:42px; border:1px solid #e7faff9e; background:radial-gradient(ellipse at 66% 58%,#fff9d8 0,#a9effb 23%,#739cde 53%,#8b68cebb 76%,transparent 96%); box-shadow:inset 0 0 11px #e4fcff88,0 0 14px #c1f8ffb8; }
+.wing-left { left:2px; border-radius:72% 27% 59% 32%; transform-origin:100% 72%; animation:flap-left 1.8s ease-in-out infinite; }
+.wing-right { right:2px; border-radius:27% 72% 32% 59%; transform-origin:0% 72%; animation:flap-right 1.8s ease-in-out infinite; }
+.butterfly b { position:absolute; z-index:2; left:38px; top:25px; width:6px; height:29px; border-radius:50%; background:#e2f8f7; box-shadow:0 0 8px #fff; }
+.jellyfish { left:78%; top:30%; width:104px; height:145px; --scale:1; animation:creature-float 9s ease-in-out infinite; }
+.jellyfish .bell { position:absolute; z-index:1; top:3px; left:6px; width:91px; height:58px; border-radius:65% 65% 37% 37%; border:1px solid #c8ffffa8; background:radial-gradient(ellipse at 50% 26%,#fff8dfc2,#7edfe9a8 43%,#8a98e9a8 72%,#b9f6ff55); box-shadow:inset 0 -8px 17px #4b9cda9c,0 0 21px #a5e9ffc7; animation:bell-breathe 3s ease-in-out infinite; }
+.jellyfish .tentacle { position:absolute; top:53px; width:2px; height:81px; border-radius:50%; background:linear-gradient(#dcfcffdd,#b0cbf8a1,transparent); box-shadow:0 0 8px #bcf6ff; transform-origin:top; animation:tentacle-sway 3.8s ease-in-out infinite alternate; }
+.tentacle-one { left:25px; transform:rotate(11deg); }
+.tentacle-two { left:41px; height:91px!important; animation-delay:-1.4s!important; }
+.tentacle-three { left:62px; animation-delay:-2.6s!important; }
+.tentacle-four { left:79px; transform:rotate(-12deg); animation-delay:-.9s!important; }
+.art-gallery { display:flex; align-items:center; gap:16px; min-height:91px; margin-bottom:20px; padding:10px 13px; border:1px solid #6082a082; border-radius:12px; background:#123454c9; box-shadow:inset 0 0 20px #c0daf00f; }
+.art-gallery-label { min-width:146px; padding-left:7px; }
+.art-gallery-label strong { display:block; margin-top:2px; color:#d9f2f9; font-family:"Songti SC",STSong,serif; font-size:14px; }
+.art-gallery-items { display:flex; gap:9px; flex:1; min-width:0; }
+.art-gallery-items a { position:relative; flex:1; min-width:0; height:66px; overflow:hidden; border:1px solid #a2c2dc70; border-radius:7px; text-decoration:none; }
+.art-gallery-items a:hover { border-color:#d3e9f7; box-shadow:0 0 16px #a9cbe888; }
+.art-gallery-items img { width:100%; height:100%; object-fit:cover; object-position:center 52%; filter:saturate(1.05); transition:transform .5s ease; }
+.art-gallery-items a:hover img { transform:scale(1.07); }
+.art-gallery-items span { position:absolute; right:7px; bottom:4px; color:#fff; font-size:10px; text-shadow:0 1px 5px #001529; }
+.surface { border-color:#5c7d9aa8; background:linear-gradient(150deg,#143657e8,#0e2a49dc 64%,#102b48e0); box-shadow:0 13px 37px #020d1f66,inset 0 1px #e0f1ff1f; backdrop-filter:blur(16px); }
+.panel-head,.right-head { border-color:#4a708e; background:linear-gradient(90deg,#244a7080,transparent); }
+.panel-title h2,.right-head h2 { color:#f2fbff; font-family:"Songti SC",STSong,serif; font-size:20px; }
+.board-tools { border-color:#4a708e; background:#123756b8; }
+.board-section + .board-section,.verified-wrap { border-top-color:#0b2442; }
+.board-heading { background:#1d456870; }
+.board-heading h3 { color:#dffbfb; }
+.rank-list li { border-color:#416b8a91; }
+.rank-list li:hover { background:#2a52726b; }
+.rank { color:var(--gold); }
+.rank-list li:nth-child(n+4) .rank { color:#b5d1e5; }
+.row-name a:hover,.recommendation h3 a:hover,.verified-wrap article a:hover { color:#d5ecff; }
+.row-extra { color:#c2daed; }
+.recommendation { border-color:#4a708e; }
+.recommendation:hover { background:#284e7066; }
+.rec-index,.evidence { color:#f6d890; }
+.status { background:#25476b; color:#d0e1f1; }
+.status.verified { background:#315b78; color:#e2f4ff; }
+.right-foot { border-color:#4a708e; }
+@keyframes rays { from { transform:translateX(-4%) rotate(-7deg); opacity:.22; } to { transform:translateX(9%) rotate(2deg); opacity:.55; } }
+@keyframes bubble { 0% { transform:translateY(0) translateX(0) scale(.6); opacity:0; } 15% { opacity:.7; } 85% { opacity:.55; } 100% { transform:translateY(-360px) translateX(24px) scale(1.25); opacity:0; } }
+@keyframes creature-float { 0%,100% { transform:translateY(0) rotate(-5deg) scale(var(--scale)); } 50% { transform:translateY(-19px) rotate(6deg) scale(var(--scale)); } }
+@keyframes flap-left { 0%,100% { transform:rotate(-7deg) scaleX(1); } 50% { transform:rotate(12deg) scaleX(.68); } }
+@keyframes flap-right { 0%,100% { transform:rotate(7deg) scaleX(1); } 50% { transform:rotate(-12deg) scaleX(.68); } }
+@keyframes bell-breathe { 0%,100% { transform:scaleX(1) scaleY(1); } 50% { transform:scaleX(1.08) scaleY(.91); } }
+@keyframes tentacle-sway { from { transform:rotate(-9deg); } to { transform:rotate(11deg); } }
+.motion-paused .hero *,.motion-paused .hero *::before,.motion-paused .hero *::after { animation-play-state:paused!important; }
+@media(max-width:850px) { .rail-art { display:none; } .rail-foot { display:none; } .hero-content { width:75%; } }
+@media(max-width:600px) { .intro.hero,.hero-content { min-height:260px; } .hero-content { width:100%; padding:25px 22px; } .hero-art { width:100%; opacity:.76; -webkit-mask-image:none; mask-image:none; } .hero-veil { background:linear-gradient(90deg,#0a2345ec,#143858c5 65%,#173d5b70); } .hero h1 { font-size:36px; } .hero p { font-size:12px; } .hero-actions { margin-top:18px; } .butterfly-one { left:77%; top:21%; --scale:.58; } .butterfly-two { display:none!important; } .jellyfish { left:75%; top:20%; --scale:.58; } .art-gallery { align-items:stretch; flex-direction:column; gap:6px; } .art-gallery-label { min-width:0; } .art-gallery-items a { height:60px; } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#full-board">跳到完整榜单</a>
+<aside class="rail" aria-label="榜单导航">
+  <a class="brand" href="热门音乐榜.html"><span class="brand-mark" aria-hidden="true">热</span><span><strong>热点工作台</strong><small>HOTSPOT DESK</small></span></a>
+  <span class="rail-label">独立榜单</span>
+  <nav>
+    <a data-kind-page="music" href="热门音乐榜.html"><span class="nav-icon" aria-hidden="true">♫</span><span>热门音乐榜<small>翻唱／弹唱</small></span></a>
+    <a data-kind-page="topics" href="热门话题和热梗榜.html"><span class="nav-icon" aria-hidden="true">#</span><span>话题与热梗榜<small>真人情景／反转</small></span></a>
+    <a data-kind-page="video" href="热门视频榜.html"><span class="nav-icon" aria-hidden="true">▶</span><span>热门视频榜<small>结构与玩法</small></span></a>
+  </nav>
+  <div class="rail-art" aria-hidden="true"><img id="rail-art" alt="" loading="lazy"><span>磷光海岸 · 原画</span></div>
+  <p class="rail-foot"><b>每日 20:30 截稿</b>榜单候选与已核原帖分开显示；右侧建议保留证据状态。</p>
+</aside>
+<div class="main">
+  <header class="topbar"><div><span class="eyebrow">CREATOR INTELLIGENCE</span><strong>热点监控工作台</strong><span class="sub">三张独立榜单 · 每晚 22:00 更新</span></div><div class="date-tools"><label for="date-choice">日报日期</label><select id="date-choice" aria-label="日报日期"></select></div></header>
+  <main class="wrap">
+    <section class="intro hero" aria-labelledby="page-title">
+      <img id="hero-art" class="hero-art" alt="" fetchpriority="high">
+      <div class="hero-veil" aria-hidden="true"></div>
+      <div class="hero-rays" aria-hidden="true"></div>
+      <div class="hero-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hero-creatures" aria-hidden="true">
+        <span class="butterfly butterfly-one"><i class="wing wing-left"></i><i class="wing wing-right"></i><b></b></span>
+        <span class="butterfly butterfly-two"><i class="wing wing-left"></i><i class="wing wing-right"></i><b></b></span>
+        <span class="jellyfish"><i class="bell"></i><i class="tentacle tentacle-one"></i><i class="tentacle tentacle-two"></i><i class="tentacle tentacle-three"></i><i class="tentacle tentacle-four"></i></span>
+      </div>
+      <div class="hero-content"><span class="eyebrow">PHOSPHORESCENT COAST · DAILY BOARD</span><h1 id="page-title"></h1><p id="page-subtitle"></p><div class="hero-actions"><span class="cutoff" id="cutoff"></span><button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false">暂停动效</button></div></div>
+    </section>
+    <section class="art-gallery" aria-label="磷光海岸原画"><div class="art-gallery-label"><span class="eyebrow">ORIGINAL ART</span><strong>磷光海岸画卷</strong></div><div id="mood-gallery" class="art-gallery-items"></div></section>
+    <div class="layout">
+      <section id="full-board" class="surface" aria-labelledby="full-board-title"><div class="panel-head"><div class="panel-title"><h2 id="full-board-title">完整榜单</h2><span id="total-count"></span></div><p id="data-note"></p></div><div class="board-tools"><select id="board-choice" aria-label="选择榜单"></select><input id="board-search" type="search" placeholder="搜索当前榜单" aria-label="搜索当前榜单"></div><div id="board-list"></div><div id="verified-list"></div></section>
+      <aside class="surface right" aria-labelledby="rec-title"><div class="right-head"><h2 id="rec-title">值得复刻的方向</h2><span id="rec-count"></span></div><div id="recommendations"></div><p class="right-foot">推荐理由依据当期榜位、标题或已核原帖撰写。标为“待核”的条目，请先查看原帖和音频再拍摄。</p></aside>
+    </div>
+  </main>
+</div>
+<script type="application/json" id="page-data">{"kind":"video","title":"热门视频榜","reports":[{"date":"2026-12-05","updated_at":"2026-12-05T19:35:03+08:00","recommendations":[{"title":"我做表情你配音","url":"https://www.douyin.com/video/7714262995324559461","evidence":"抖音高点赞率榜 #2 · 榜单播放 9,523,009","status":"待核互动","reason":"标题给出观众可参与的配音机制，普通人可用一人演表情、一人配夸张内心独白做成互动短剧。榜单只有播放数据，拍前需看原帖并核对赞评藏转。"},{"title":"没健身，给地板拔罐呢","url":"https://www.douyin.com/video/7714700889340386995","evidence":"抖音低粉爆款榜 #2 · 榜单播放 21,644,493","status":"待核互动","reason":"标题本身有“被误会在健身—给出荒诞解释”的反转钩子，容易重写成家庭双人情景；可换成自己的动作和台词，先核原帖结构与互动数据。"},{"title":"接机跑错人了","url":"https://www.douyin.com/video/7714707009186667178","evidence":"抖音高完播率榜 #7 · 榜单播放 9,597,270","status":"待核互动","reason":"标题里的“认真奔跑—认错对象”有清晰的结尾反转，可改成真人在车站或楼道接人，靠动作和表情完成笑点；需看原帖确认内容与四项互动。"}],"boards":[{"name":"抖音高完播率榜 · 仅供候选","url":"https://okdata.online/zh/tools/hot-search/douyin/videos-high-completion/2026-12-05/","captured_at":"2026-12-05T06:14:00+08:00","rows":[{"rank":1,"title":"改装花费14万元！起步2秒“破百”的改装电摩被交警带进校园，作为交通安全警示教育案例。@临沂新闻","url":"https://www.douyin.com/video/7714876905903738162","plays":55034288,"change":"新","days":"1/7"},{"rank":2,"title":"事情超出想像了 #原创","url":"https://www.douyin.com/video/7713523510467714666","plays":6266895,"change":"新","days":"1/7"},{"rank":3,"title":"视频 7714965629410275174","url":"https://www.douyin.com/video/7714965629410275174","plays":3779591,"change":"新","days":"1/7"},{"rank":4,"title":"会飞的毛毛 天呐!没想到好多人问狗粮啊，宝一直吃的星速狗粮，长肉发腮的蛮不错的，感兴趣的可以抖音搜哈，我这里没有不卖哦！#星速狗粮 #泰迪 #中国狗会飞 #狗狗","url":"https://www.douyin.com/video/7714603432229141897","plays":5375573,"change":"新","days":"1/7"},{"rank":5,"title":"1234567891011月 懵懵懂懂过了一年 #懵懵懂懂过了一年 #男生化妆 #逆袭 #回顾2026","url":"https://www.douyin.com/video/7714666828178482161","plays":5448337,"change":"新","days":"1/7"},{"rank":6,"title":"滑成这样 进国足有希望了吗 #滑板 #抽象 #足球 #风格","url":"https://www.douyin.com/video/7714902151192973945","plays":15388666,"change":"新","days":"1/7"},{"rank":7,"title":"碧子接机，跑的很感人就是接错人了#比熊","url":"https://www.douyin.com/video/7714707009186667178","plays":9597270,"change":"新","days":"1/7"},{"rank":8,"title":"体重涨了五斤先别慌#仅供娱乐 #减肥困难户 #一上称又胖了","url":"https://www.douyin.com/video/7714919702274910825","plays":4442419,"change":"新","days":"1/7"},{"rank":9,"title":"别问哥们谈了还是分了，哥们神了。#舔狗 #狂犬病 #你到底分手没#狗","url":"https://www.douyin.com/video/7714716751455875697","plays":4061144,"change":"新","days":"1/7"}]},{"name":"抖音高涨粉率榜 · 仅供候选","url":"https://okdata.online/zh/tools/hot-search/douyin/videos-high-follow/2026-12-05/","captured_at":"2026-12-05T06:14:00+08:00","rows":[{"rank":1,"title":"抖音推流的核心规则，看懂少踩坑。1.只有观众在推荐页刷到你的视频，自愿看完、点赞评论，才算有效互动，能助推继续推流。2.自己刷完反复播放、进别人主页求点赞、互…","url":"https://www.douyin.com/video/7710300047703399859","plays":76272,"change":"–","days":"6/7"},{"rank":2,"title":"反诈宣传 提醒所有人不要上当受骗！#反诈骗宣传 #说真话 #反诈 #打击电信诈骗","url":"https://www.douyin.com/video/7714468924938746331","plays":3379024,"change":"新","days":"1/7"},{"rank":3,"title":"抖音你好！我是暖暖~点个关注，以后我们就是好朋友啦~ #暖暖入驻抖音  #一个暖暖的冬天  #暖暖Nikki","url":"https://www.douyin.com/video/7713929943498951974","plays":2576570,"change":"新","days":"1/7"},{"rank":4,"title":"作品互动爆涨！不用投流蹭热门的实操法。#涨粉一千万 #流量扶持计划 想让作品评论爆满、点赞狂飙？不用投流也不用蹭大热门，掌握这几个实操方法，普通人也能轻松做到…","url":"https://www.douyin.com/video/7671970693215060145","plays":31450,"change":"▲2","days":"6/7"},{"rank":5,"title":"那时的我油盐不进 什么也听进去 正如现在的我沉默寡言 什么都讲不出来.#拍照姿势 #上热门 #会火 @抖音热点 @会火 @DOU+小助手#互关互赞@点贊接单（…","url":"https://www.douyin.com/video/7708237537261713755","plays":32478,"change":"▲3","days":"3/7"},{"rank":6,"title":"语法合集。#英语互动式教学 #外语教学 #英语语法 #专业英语老师教学 #中外教互动","url":"https://www.douyin.com/video/7711770071198985043","plays":2995148,"change":"▼1","days":"3/7"},{"rank":7,"title":"#小埋姐姐 #御姐身材","url":"https://www.douyin.com/video/7714715268103590251","plays":1493085,"change":"新","days":"1/7"},{"rank":8,"title":"你总是骗我 下次打捞到海水过滤器也不带你到豪华庇护所了 @点贊接单（流量扶持） #疯狂水世界 #图一  #互赞","url":"https://www.douyin.com/video/7705037290276578697","plays":35130,"change":"▼5","days":"7/7"}]},{"name":"抖音高点赞率榜 · 仅供候选","url":"https://okdata.online/zh/tools/hot-search/douyin/videos-high-like/2026-12-05/","captured_at":"2026-12-05T06:14:00+08:00","rows":[{"rank":1,"title":"上了年纪的男狗～不得不由得稳重～#吹蜡烛的小狗 #狗界第一深情 #金毛 #萌宠出道计划","url":"https://www.douyin.com/video/7714702037790959717","plays":19758947,"change":"新","days":"1/7"},{"rank":2,"title":"我做表情你配音 #我做表情你配音 #谁超能演我 #大学生 #男生宿舍","url":"https://www.douyin.com/video/7714262995324559461","plays":9523009,"change":"▼1","days":"2/7"},{"rank":3,"title":"事情超出想像了 #原创","url":"https://www.douyin.com/video/7713523510467714666","plays":6266895,"change":"新","days":"1/7"},{"rank":4,"title":"你大姨还是你大姨##把篮球带进校园 #校园行 #校园篮球 #篮球 @小黄Calm @DUKE杜克 @赵杰鹏","url":"https://www.douyin.com/video/7714719867693843697","plays":8547118,"change":"新","days":"1/7"},{"rank":5,"title":"我在广东过圣诞，你也快来吧#广东省凳","url":"https://www.douyin.com/video/7714527048915703266","plays":5405800,"change":"新","days":"1/7"},{"rank":6,"title":"方？方布朗熊？！ #我儿向来方正 #方头狗 #我的世界 #宠物美容造型 #养宠日常碎片","url":"https://www.douyin.com/video/7714577364004564849","plays":5094099,"change":"新","days":"1/7"},{"rank":7,"title":"？？？？？？？？？？#小猫 #问号","url":"https://www.douyin.com/video/7714919266650903242","plays":4618275,"change":"新","days":"1/7"},{"rank":8,"title":"会飞的毛毛 天呐!没想到好多人问狗粮啊，宝一直吃的星速狗粮，长肉发腮的蛮不错的，感兴趣的可以抖音搜哈，我这里没有不卖哦！#星速狗粮 #泰迪 #中国狗会飞 #狗狗","url":"https://www.douyin.com/video/7714603432229141897","plays":5375573,"change":"▼6","days":"2/7"},{"rank":9,"title":"😂😅😂😅😂😅😂😂😂😂","url":"https://www.douyin.com/video/7713603035960048090","plays":9668428,"change":"新","days":"2/7"},{"rank":10,"title":"这个被子真的有病 #谁的一被子","url":"https://www.douyin.com/video/7714546898225059146","plays":6625858,"change":"新","days":"1/7"}]},{"name":"抖音低粉爆款榜 · 仅供候选","url":"https://okdata.online/zh/tools/hot-search/douyin/videos-low-fan/2026-12-05/","captured_at":"2026-12-05T06:14:00+08:00","rows":[{"rank":1,"title":"#自然餵養一年多農家豬 #吃蔬菜長大的豬","url":"https://www.douyin.com/video/7714552789875060665","plays":26173156,"change":"新","days":"1/7"},{"rank":2,"title":"沒健身，給地板拔罐呢 #夫妻日常分享 #創作者中心 #創作靈感 #家庭健身 #拔了個罐","url":"https://www.douyin.com/video/7714700889340386995","plays":21644493,"change":"新","days":"1/7"},{"rank":3,"title":"上了年紀的男狗～不得不由得穩重～#吹蠟燭的小狗 #狗界第一深情 #金毛 #萌寵出道計劃","url":"https://www.douyin.com/video/7714702037790959717","plays":19758947,"change":"新","days":"1/7"},{"rank":4,"title":"絕對不是AI😁","url":"https://www.douyin.com/video/7714564787266549161","plays":11160541,"change":"新","days":"1/7"},{"rank":5,"title":"#純手工手藝人 #神秘的宗教信仰","url":"https://www.douyin.com/video/7714759743168651171","plays":15825586,"change":"新","days":"1/7"},{"rank":6,"title":"下班路上就發現這一輛共享單車….. #命苦的人 #下班的路上 #牛馬通勤 #危險行為請勿輕易模仿#危險行為請勿模仿","url":"https://www.douyin.com/video/7713181938139470009","plays":11002881,"change":"▼5","days":"3/7"},{"rank":7,"title":"你大姨還是你大姨##把籃球帶進校園 #校園行 #校園籃球 #籃球 @小黃Calm @DUKE杜克 @趙傑鵬","url":"https://www.douyin.com/video/7714719867693843697","plays":8547118,"change":"新","days":"1/7"},{"rank":8,"title":"方？方布朗熊？！ #我兒向來方正 #方頭狗 #我的世界 #寵物美容造型 #養寵日常碎片","url":"https://www.douyin.com/video/7714577364004564849","plays":5094099,"change":"新","days":"1/7"},{"rank":9,"title":"會飛的毛毛 天吶!沒想到好多人問狗糧啊，寶一直吃的星速狗糧，長肉發腮的蠻不錯的，感興趣的可以抖音搜哈，我這裡沒有不賣哦！#星速狗糧 #泰迪 #中國狗會飛 #狗狗","url":"https://www.douyin.com/video/7714603432229141897","plays":5375573,"change":"▼6","days":"2/7"}]}],"verified":[],"note":"下方是公开视频榜的完整候选；来源只给播放量，赞评藏转与画面尚未核实，不列入上方已核作品。"}]}</script>
+<script>
+(() => {
+  'use strict';
+  const data = JSON.parse(document.getElementById('page-data').textContent);
+  document.documentElement.dataset.kind = data.kind;
+  const $ = (id) => document.getElementById(id);
+  const labels = {music:'翻唱／弹唱 · 完整音乐榜位与可唱方向',topics:'真人情景／反转 · 完整挑战榜与改编切口',video:'真人情景／反转 · 完整视频榜与可复拍结构'};
+  const files = {music:'热门音乐榜.html',topics:'热门话题和热梗榜.html',video:'热门视频榜.html'};
+  const artRoot = 'assets/磷光海岸/';
+  const artwork = {
+    music: {hero:'b3481d7c03b29c79a61549e9990d3b4c.png',rail:'8fb0d518fcc53422a40279463cc3293b.png',gallery:[['816d360e4c3cc0b53ca476116522302c.png','发光蝶群'],['8f0b7d9756d84f54614107c5d69105c5.png','光落海底']]},
+    topics: {hero:'69484f0a8d482ff44b788a402d56481f.png',rail:'7ba30c8a9a06196ece37838edfad6596.png',gallery:[['ed9d27e7bc902890e7fd6a4970cea9e5.png','月下灯塔'],['75eeea0dcc373d7e1eefe6749345dee6.png','星海灯塔']]},
+    video: {hero:'a2832360a9973835221f97031ad58e40.png',rail:'04adedcbffb96a5ba808db12d23d1c05.png',gallery:[['5bc208c709d3494d1608edf6db2c4a4c.png','深蓝星岸']]},
+  };
+  let activeReport;
+  function el(tag, className, value) { const node=document.createElement(tag); if(className) node.className=className; if(value!==undefined&&value!==null) node.textContent=String(value); return node; }
+  function link(url,label,className) { try { const u=new URL(url); if(!['http:','https:'].includes(u.protocol)||u.username||u.password) throw Error(); const a=el('a',className,label); a.href=u.href; a.target='_blank'; a.rel='noopener noreferrer'; return a; } catch { return el('span',className,label); } }
+  function shortTime(value) { return value ? String(value).replace('T',' ').replace(/(?:Z|[+-]\d\d:\d\d)$/,'').replace(/(:\d\d)(?:\.\d+)?$/,'') : ''; }
+  function num(value) { return Number(value).toLocaleString('zh-CN'); }
+  function renderArtwork() {
+    const scene=artwork[data.kind];
+    $('hero-art').src=artRoot+scene.hero;
+    $('rail-art').src=artRoot+scene.rail;
+    const gallery=$('mood-gallery');
+    for(const [file,label] of scene.gallery) {
+      const tile=el('a'); tile.href=artRoot+file; tile.target='_blank'; tile.rel='noopener noreferrer';
+      const picture=el('img'); picture.src=artRoot+file; picture.alt='磷光海岸原画：'+label; picture.loading='lazy';
+      tile.append(picture,el('span','',label+' ↗')); gallery.append(tile);
+    }
+  }
+  function currentDate() { const date=new URLSearchParams(location.hash.slice(1)).get('date'); return data.reports.some(r=>r.date===date)?date:data.reports[0].date; }
+  function boardsFor(report) { return report.boards || []; }
+  function boardRows(board) { return board.rows || []; }
+  function rowNode(row,board) {
+    const li=el('li'); li.append(el('span','rank',row.rank));
+    const content=el('div','row-name');
+    const title=link(row.url || (data.kind==='music'?null:board.url),row.title);
+    content.append(title);
+    const meta=[];
+    if(row.artists?.length) meta.push(row.artists.join('、'));
+    if(row.change) meta.push(row.change);
+    if(row.days) meta.push('在榜 '+row.days+(data.kind==='topics'?' 天':''));
+    if(meta.length) content.append(el('span','row-meta',meta.join(' · ')));
+    li.append(content);
+    if(row.plays!==undefined) li.append(el('span','row-extra','榜单播放 '+num(row.plays)));
+    return li;
+  }
+  function boardNode(board,rows) {
+    const section=el('section','board-section');
+    const head=el('div','board-heading');
+    const name=el('div'); name.append(el('h3','',board.name));
+    const times=[board.released_at&&'榜期 '+shortTime(board.released_at),'采集 '+shortTime(board.captured_at),'共 '+boardRows(board).length+' 条'].filter(Boolean);
+    name.append(el('p','',times.join(' · ')));
+    head.append(name,link(board.url,'查看来源 ↗'));
+    const list=el('ol','rank-list'); list.append(...rows.map(row=>rowNode(row,board)));
+    section.append(head,list); return section;
+  }
+  function renderBoards() {
+    const all=boardsFor(activeReport), value=$('board-choice').value, query=$('board-search').value.trim().toLocaleLowerCase();
+    const selected=value==='all'?all:[all[Number(value)]].filter(Boolean);
+    const target=$('board-list'); target.replaceChildren();
+    let found=0;
+    for(const board of selected) {
+      const rows=boardRows(board).filter(row=>!query || [row.title,...(row.artists||[])].join(' ').toLocaleLowerCase().includes(query));
+      found+=rows.length;
+      if(rows.length) target.append(boardNode(board,rows));
+    }
+    if(!found) target.append(el('p','empty','当前榜单没有匹配条目。'));
+    $('total-count').textContent=query?'找到 '+num(found)+' 条':'共 '+num(selected.reduce((sum,board)=>sum+boardRows(board).length,0))+' 条';
+  }
+  function renderVerified() {
+    const target=$('verified-list'); target.replaceChildren();
+    if(!activeReport.verified?.length) return;
+    const wrap=el('div','verified-wrap'); wrap.append(el('h3','','已核原帖 · '+activeReport.verified.length+' 条'));
+    for(const item of activeReport.verified) { const article=el('article'); article.append(link(item.url,item.title)); article.append(el('p','',item.reason)); wrap.append(article); }
+    target.append(wrap);
+  }
+  function renderRecommendations() {
+    const target=$('recommendations'); target.replaceChildren();
+    const items=activeReport.recommendations||[]; $('rec-count').textContent=items.length+' 个方向';
+    if(!items.length) { target.append(el('p','empty','本期暂无有依据的复刻方向。')); return; }
+    items.forEach((item,index)=>{
+      const card=el('article','recommendation'); const top=el('div','rec-top');
+      top.append(el('span','rec-index',String(index+1).padStart(2,'0')));
+      top.append(el('span','status'+(item.status.includes('已核')?' verified':''),item.status));
+      const name=el('h3'); name.append(link(item.url,item.title));
+      card.append(top,name,el('span','evidence',item.evidence),el('span','reason-label','值得复刻的理由'),el('p','',item.reason));
+      target.append(card);
+    });
+  }
+  function renderDay() {
+    const date=currentDate(); activeReport=data.reports.find(r=>r.date===date);
+    $('date-choice').value=date;
+    document.querySelectorAll('[data-kind-page]').forEach(a=>{ a.href=files[a.dataset.kindPage]+'#date='+encodeURIComponent(date); if(a.dataset.kindPage===data.kind) a.setAttribute('aria-current','page'); });
+    document.querySelector('.brand').href=files.music+'#date='+encodeURIComponent(date);
+    $('page-title').textContent=data.title;
+    $('page-subtitle').textContent=labels[data.kind];
+    $('cutoff').textContent=date+' · 20:30 截稿';
+    $('data-note').textContent='最近取数 '+shortTime(activeReport.updated_at)+'。'+(activeReport.note||'');
+    const boards=boardsFor(activeReport), choice=$('board-choice'); choice.replaceChildren();
+    const all=el('option','', '全部榜单 · '+boards.length+' 张'); all.value='all'; choice.append(all);
+    boards.forEach((board,index)=>{ const option=el('option','',board.name+' · '+boardRows(board).length+' 条'); option.value=String(index); choice.append(option); });
+    choice.value='all'; $('board-search').value='';
+    renderBoards(); renderVerified(); renderRecommendations();
+  }
+  document.title='大冰的小屋 · 热点监控工作台 · '+data.title;
+  renderArtwork();
+  const motionButton=$('motion-toggle');
+  try { if(localStorage.getItem('hotspot-motion-paused')==='true') document.documentElement.classList.add('motion-paused'); } catch {}
+  function syncMotion() { const paused=document.documentElement.classList.contains('motion-paused'); motionButton.setAttribute('aria-pressed',String(paused)); motionButton.textContent=paused?'播放动效':'暂停动效'; }
+  motionButton.addEventListener('click',()=>{ document.documentElement.classList.toggle('motion-paused'); syncMotion(); try { localStorage.setItem('hotspot-motion-paused',String(document.documentElement.classList.contains('motion-paused'))); } catch {} });
+  syncMotion();
+  $('date-choice').append(...data.reports.map(report=>{ const option=el('option','',report.date); option.value=report.date; return option; }));
+  $('date-choice').addEventListener('change',()=>{ location.hash='date='+encodeURIComponent($('date-choice').value); });
+  $('board-choice').addEventListener('change',renderBoards);
+  $('board-search').addEventListener('input',renderBoards);
+  window.addEventListener('hashchange',renderDay);
+  renderDay();
+})();
+</script>
+</body>
+</html>
